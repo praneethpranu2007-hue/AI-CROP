@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crop Health AI Platform — Intelligence Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-page:#f4faff;
+    --sidebar-bg:#e9f6fd;
+    --sidebar-border:#bfcaba;
+    --topbar-bg:#f4faff;
+    --card-bg:#ffffff;
+    --border-light:#d7e4ec;
+    --text-primary:#111d23;
+    --text-secondary:#40493d;
+    --green:#0d631b;
+    --green-logo:#2e7d32;
+    --green-active-bg:#acf4a4;
+    --green-active-text:#307231;
+    --red:#ba1a1a;
+    --red-bg-soft:rgba(255,218,214,0.2);
+    --red-bg:#ffdad6;
+    --orange:#f57c00;
+    --orange-bg:rgba(245,124,0,0.2);
+    --map-bg:#e3f0f8;
+    --shadow-card:0px 4px 6px rgba(38,50,56,0.08);
+    --shadow-lg:0px 12px 12px rgba(38,50,56,0.15);
+    --radius:12px;
+    --sidebar-w:280px;
+    --topbar-h:64px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg-page);
+    color:var(--text-primary);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  img,svg{display:block;}
+  :focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+
+  /* ---------- Layout shell ---------- */
+  .app{min-height:100vh;}
+  .main-wrap{margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-height:100vh;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+    background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding-top:80px;z-index:40;overflow-y:auto;
+    transition:transform .25s ease;
+  }
+  .sidebar-top{padding:0 24px 32px;}
+  .sidebar-brand{display:flex;flex-direction:column;align-items:center;text-align:center;}
+  .brand-icon{
+    width:64px;height:64px;border-radius:12px;background:var(--green-logo);
+    display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+  }
+  .brand-title{font-weight:700;font-size:20px;line-height:28px;color:var(--green);}
+  .brand-sub{font-weight:600;font-size:12px;letter-spacing:.6px;color:var(--text-secondary);margin-top:4px;}
+
+  .nav{flex:1;display:flex;flex-direction:column;gap:8px;padding:1px 8px 32px;}
+  .nav-link{
+    display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;
+    font-weight:600;font-size:12px;letter-spacing:.6px;color:var(--text-secondary);
+    width:100%;
+  }
+  .nav-link svg{width:20px;height:20px;flex-shrink:0;}
+  .nav-link.active{background:var(--green-active-bg);color:var(--green-active-text);}
+  .nav-link:hover:not(.active){background:rgba(13,99,27,0.06);}
+
+  .sidebar-upload{padding:24px;}
+  .btn-upload{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--green);color:#fff;border:none;border-radius:8px;
+    padding:12px 16px;font-weight:600;font-size:12px;letter-spacing:.6px;
+    box-shadow:0px 1px 1px rgba(0,0,0,0.05);
+  }
+  .btn-upload svg{width:12px;height:12px;}
+
+  .sidebar-footer-links{border-top:1px solid var(--sidebar-border);padding:17px 16px 24px;display:flex;flex-direction:column;gap:8px;}
+  .sidebar-footer-links .nav-link{padding:12px 16px;}
+
+  .sidebar-scrim{display:none;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;height:var(--topbar-h);
+    background:var(--topbar-bg);border-bottom:1px solid var(--sidebar-border);
+    display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+    box-shadow:0px 1px 1px rgba(0,0,0,0.05);
+  }
+  .topbar-left{display:flex;align-items:center;gap:12px;}
+  .hamburger{
+    display:none;background:none;border:none;padding:8px;border-radius:8px;
+  }
+  .hamburger svg{width:20px;height:20px;color:var(--text-primary);}
+  .topbar-title{font-weight:700;font-size:20px;line-height:28px;color:var(--green);white-space:nowrap;}
+  .role-switcher{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;font-weight:600;font-size:12px;letter-spacing:.6px;color:var(--text-secondary);}
+  .role-switcher svg{width:15px;height:12px;}
+  .topbar-right{display:flex;align-items:center;gap:8px;}
+  .icon-btn{width:36px;height:36px;border-radius:9999px;border:none;background:none;display:flex;align-items:center;justify-content:center;}
+  .icon-btn svg{width:20px;height:20px;color:var(--text-secondary);}
+  .avatar{width:32px;height:32px;border-radius:9999px;background:var(--green-logo);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-left:8px;}
+
+  /* ---------- Content ---------- */
+  .content{flex:1;padding:80px 24px 64px;display:flex;flex-direction:column;gap:32px;max-width:1400px;width:100%;margin:0 auto;}
+
+  .page-header h1{margin:0;font-weight:600;font-size:32px;letter-spacing:-0.32px;line-height:40px;}
+  .page-header p{margin:8px 0 0;font-size:16px;line-height:24px;color:var(--text-secondary);}
+
+  /* ---------- Bento metrics ---------- */
+  .metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .metric-card{
+    background:var(--card-bg);border:1px solid var(--border-light);border-radius:var(--radius);
+    box-shadow:var(--shadow-card);padding:21px;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .metric-card.danger{border-color:var(--red-bg);}
+  .metric-top{display:flex;align-items:flex-start;justify-content:space-between;padding-bottom:16px;}
+  .metric-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;}
+  .metric-icon svg{width:20px;height:20px;color:var(--green);}
+  .metric-card:nth-child(2) .metric-icon svg{color:var(--red);}
+  .metric-card:nth-child(3) .metric-icon svg{color:var(--red);}
+  .metric-card:nth-child(4) .metric-icon svg{color:var(--green);}
+  .metric-badge{padding:4px 8px;border-radius:6px;font-weight:600;font-size:12px;letter-spacing:.6px;white-space:nowrap;}
+  .metric-badge.pos{background:rgba(46,125,50,0.3);color:#0d631b;}
+  .metric-badge.neg{background:rgba(255,218,214,0.5);color:var(--red);}
+  .metric-label{font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-secondary);}
+  .metric-card.danger .metric-label{color:var(--red);}
+  .metric-value{font-weight:600;font-size:32px;letter-spacing:-0.32px;line-height:40px;margin-top:4px;}
+
+  /* ---------- Map + Alerts ---------- */
+  .map-alert-grid{display:grid;grid-template-columns:8fr 4fr;gap:16px;}
+
+  .map-card{
+    background:var(--card-bg);border:1px solid var(--border-light);border-radius:var(--radius);
+    box-shadow:0px 4px 12px rgba(38,50,56,0.08);height:600px;display:flex;flex-direction:column;overflow:hidden;
+  }
+  .card-head{border-bottom:1px solid var(--border-light);padding:16px 20px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;}
+  .card-head h2{margin:0;font-weight:500;font-size:20px;line-height:28px;display:flex;align-items:center;gap:8px;}
+  .card-head h2 svg{width:18px;height:18px;color:var(--text-secondary);flex-shrink:0;}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;}
+  .legend-item{display:flex;align-items:center;gap:4px;font-weight:600;font-size:12px;letter-spacing:.6px;}
+  .dot{width:12px;height:12px;border-radius:9999px;flex-shrink:0;}
+  .dot.high{background:var(--red);}
+  .dot.warn{background:var(--orange);}
+  .dot.stable{background:var(--green-logo);}
+
+  .map-body{flex:1;position:relative;background:var(--map-bg);overflow:hidden;}
+  .map-svg-wrap{position:absolute;inset:0;padding:32px;display:flex;align-items:center;justify-content:center;}
+  .map-svg-wrap svg{width:100%;height:100%;max-width:600px;}
+  .map-region{cursor:pointer;transition:opacity .15s ease;}
+  .map-region:hover{opacity:.85;}
+  .map-caption{position:absolute;left:16px;bottom:16px;font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--text-secondary);background:rgba(255,255,255,0.7);padding:4px 8px;border-radius:6px;}
+
+  .detail-panel{
+    position:absolute;top:16px;right:16px;width:288px;max-width:calc(100% - 32px);
+    background:#fff;border:1px solid var(--border-light);border-radius:8px;
+    box-shadow:var(--shadow-lg);padding:17px;display:flex;flex-direction:column;gap:8px;
+  }
+  .detail-panel-head{display:flex;align-items:center;justify-content:space-between;}
+  .detail-panel-head h3{margin:0;font-weight:700;font-size:20px;line-height:28px;}
+  .detail-close{background:none;border:none;padding:0;width:16px;height:16px;color:var(--text-secondary);}
+  .detail-close svg{width:100%;height:100%;}
+  .risk-chip{display:inline-flex;align-items:center;gap:4px;background:var(--red-bg);color:var(--red);padding:4px 8px;border-radius:6px;font-weight:600;font-size:12px;letter-spacing:.6px;width:fit-content;}
+  .risk-chip svg{width:14px;height:12px;}
+  .detail-stats{display:flex;gap:16px;padding-top:17px;border-top:1px solid var(--border-light);}
+  .detail-stat{flex:1;}
+  .detail-stat .stat-label{font-weight:600;font-size:12px;letter-spacing:.6px;color:var(--text-secondary);}
+  .detail-stat .stat-value{font-weight:600;font-size:24px;line-height:32px;margin-top:4px;}
+  .trend-value{color:var(--red);display:flex;align-items:center;gap:4px;}
+  .trend-value svg{width:16px;height:10px;}
+  .confidence-row{display:flex;justify-content:space-between;font-weight:600;font-size:12px;letter-spacing:.6px;padding-top:8px;}
+  .confidence-row b{color:var(--green);font-weight:700;}
+  .progress-track{height:6px;border-radius:9999px;background:var(--border-light);margin-top:8px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--green);border-radius:9999px;}
+  .btn-outline{
+    border:1px solid #707a6c;border-radius:4px;background:none;padding:9px;
+    font-weight:600;font-size:12px;text-align:center;letter-spacing:.6px;width:100%;color:var(--text-primary);
+  }
+
+  /* ---------- Alert center ---------- */
+  .alert-card{
+    background:var(--card-bg);border:1px solid var(--border-light);border-radius:var(--radius);
+    box-shadow:var(--shadow-card);height:600px;display:flex;flex-direction:column;overflow:hidden;
+  }
+  .alert-count{width:24px;height:24px;border-radius:9999px;background:var(--red);color:#fff;font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .alert-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px;}
+  .alert-item{border-radius:8px;padding:17px;display:flex;flex-direction:column;gap:4px;border:1px solid var(--border-light);background:var(--map-bg);}
+  .alert-item.critical{background:var(--red-bg-soft);border-color:var(--red-bg);}
+  .alert-row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+  .alert-tag{padding:2px 8px;border-radius:4px;font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;}
+  .alert-tag.critical{background:var(--red-bg);color:var(--red);}
+  .alert-tag.warning{background:var(--orange-bg);color:var(--orange);}
+  .alert-time{font-weight:600;font-size:12px;letter-spacing:.6px;color:var(--text-secondary);white-space:nowrap;}
+  .alert-item h4{margin:4px 0 0;font-weight:600;font-size:16px;line-height:24px;}
+  .alert-item p{margin:0;font-size:14px;line-height:20px;color:var(--text-secondary);}
+  .alert-actions{display:flex;gap:8px;padding-top:8px;}
+  .btn-mini-primary,.btn-mini-outline{flex:1;border-radius:4px;padding:7.5px 8px;font-weight:600;font-size:12px;letter-spacing:.6px;text-align:center;}
+  .btn-mini-primary{background:var(--green);color:#fff;border:none;box-shadow:0px 1px 1px rgba(0,0,0,0.05);}
+  .btn-mini-outline{background:none;border:1px solid #707a6c;color:var(--text-primary);}
+  .alert-card-foot{border-top:1px solid var(--border-light);padding:17px 16px 16px;}
+  .view-all-link{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:12px;letter-spacing:.6px;color:var(--green);}
+  .view-all-link svg{width:11px;height:11px;}
+
+  /* ---------- Audit CTA banner ---------- */
+  .audit-cta{
+    background:linear-gradient(120deg,#0d631b 0%,#2e7d32 100%);
+    border-radius:var(--radius);padding:32px;color:#fff;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+    box-shadow:var(--shadow-card);
+  }
+  .audit-cta-text{max-width:560px;}
+  .audit-cta .eyebrow{font-weight:700;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-active-bg);}
+  .audit-cta h2{margin:8px 0 0;font-weight:700;font-size:26px;line-height:34px;}
+  .audit-cta p{margin:8px 0 0;font-size:15px;line-height:22px;color:rgba(255,255,255,0.85);}
+  .btn-audit{
+    display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--green);
+    border:none;border-radius:8px;padding:14px 24px;font-weight:700;font-size:14px;letter-spacing:.3px;
+    white-space:nowrap;box-shadow:0px 4px 10px rgba(0,0,0,0.15);
+  }
+  .btn-audit svg{width:16px;height:16px;}
+  .btn-audit:hover{background:#f2fff2;}
+  .price-badge{background:rgba(255,255,255,0.18);border-radius:9999px;padding:4px 12px;font-weight:700;font-size:12px;letter-spacing:.4px;margin-left:8px;}
+
+  /* ---------- Lead form ---------- */
+  .audit-form-section{
+    background:var(--card-bg);border:1px solid var(--border-light);border-radius:var(--radius);
+    box-shadow:var(--shadow-card);padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:32px;
+  }
+  .form-intro h2{margin:0;font-weight:600;font-size:22px;line-height:30px;}
+  .form-intro p{margin:8px 0 0;font-size:14px;line-height:21px;color:var(--text-secondary);}
+  .form-intro ul{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;}
+  .form-intro li{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-secondary);}
+  .form-intro li svg{width:16px;height:16px;color:var(--green);flex-shrink:0;}
+
+  .lead-form{display:flex;flex-direction:column;gap:16px;}
+  .field label{display:block;font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-secondary);margin-bottom:6px;}
+  .field input{
+    width:100%;padding:12px 14px;border-radius:8px;border:1px solid var(--border-light);
+    font-family:inherit;font-size:14px;color:var(--text-primary);background:#fbfdff;
+  }
+  .field input:focus{border-color:var(--green);}
+  .btn-submit{
+    background:var(--green);color:#fff;border:none;border-radius:8px;padding:14px;
+    font-weight:700;font-size:14px;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-submit:disabled{opacity:.6;cursor:not-allowed;}
+  .form-msg{font-size:13px;font-weight:600;padding:10px 12px;border-radius:8px;display:none;}
+  .form-msg.success{display:block;background:rgba(46,125,50,0.12);color:var(--green);}
+  .form-msg.error{display:block;background:var(--red-bg-soft);color:var(--red);}
+
+  /* ---------- Footer ---------- */
+  .footer{
+    background:#fff;border-top:1px solid var(--sidebar-border);
+    padding:33px 24px 32px;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;
+  }
+  .footer-copy{font-weight:700;font-size:12px;letter-spacing:.6px;color:var(--green);}
+  .footer-links{display:flex;gap:16px;flex-wrap:wrap;}
+  .footer-links a{font-weight:600;font-size:12px;letter-spacing:.6px;color:var(--text-secondary);}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1100px){
+    .metrics-grid{grid-template-columns:repeat(2,1fr);}
+    .map-alert-grid{grid-template-columns:1fr;}
+    .map-card,.alert-card{height:520px;}
+    .audit-form-section{grid-template-columns:1fr;}
+  }
+  @media (max-width:900px){
+    .sidebar{transform:translateX(-100%);box-shadow:0 0 24px rgba(0,0,0,0.15);}
+    .sidebar.open{transform:translateX(0);}
+    .main-wrap{margin-left:0;}
+    .hamburger{display:flex;}
+    .sidebar-scrim{
+      display:none;position:fixed;inset:0;background:rgba(17,29,35,0.4);z-index:35;
+    }
+    .sidebar-scrim.open{display:block;}
+    .role-switcher span{display:none;}
+  }
+  @media (max-width:640px){
+    .metrics-grid{grid-template-columns:1fr;}
+    .content{padding:24px 16px 48px;}
+    .topbar-title{font-size:16px;}
+    .audit-cta{flex-direction:column;align-items:flex-start;}
+    .footer{flex-direction:column;align-items:flex-start;}
+    .detail-panel{position:static;margin:16px;width:auto;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="sidebar-scrim" id="scrim"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div>
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" width="30" height="24"><path d="M3 17h1l1-4h6l2 4h5a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2h-2l-2-4H7L5 12H3a1 1 0 0 0-1 1v2a2 2 0 0 0 1 2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.6" fill="#fff"/><circle cx="16" cy="18" r="1.6" fill="#fff"/></svg>
+          </div>
+          <div class="brand-title">Crop Health AI Platform</div>
+          <div class="brand-sub">Agri-Tech Platform</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 11.5 12 4l9 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5h3a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Home
+        </a>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M9 3v3M15 3v3M6 8h12M6 8a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2M6 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Diagnose
+        </a>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c2 3 5 4 5 8a5 5 0 0 1-10 0c0-4 3-5 5-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          My Crops
+        </a>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+          Alerts
+        </a>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 1 0 3-6.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 4v5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          History
+        </a>
+      </nav>
+    </div>
+
+    <div>
+      <div class="sidebar-upload">
+        <button class="btn-upload" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12M7 8l5-5 5 5M4 21h16" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Upload Image
+        </button>
+      </div>
+      <div class="sidebar-footer-links">
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.5"/></svg>
+          Settings
+        </a>
+        <a href="#" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.3 1-1.3 2v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+          Help
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="topbar-title">Crop Health AI Platform</div>
+      </div>
+      <div class="role-switcher">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 8h13l-3-3M20 16H7l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Role Switcher</span>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 13 6 9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 17a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" aria-label="Account">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <div class="avatar">RS</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <section class="page-header">
+        <h1>Intelligence Dashboard</h1>
+        <p>Real-time agricultural monitoring and outbreak prediction for Maharashtra.</p>
+      </section>
+
+      <section class="metrics-grid" aria-label="Summary metrics">
+        <div class="metric-card">
+          <div class="metric-top">
+            <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6V3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12h6M9 15.5h6M9 19h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+            <div class="metric-badge pos">+12%</div>
+          </div>
+          <div>
+            <div class="metric-label">Total Reports</div>
+            <div class="metric-value">14,285</div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-top">
+            <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg></div>
+            <div class="metric-badge neg">+5%</div>
+          </div>
+          <div>
+            <div class="metric-label">Active Issues</div>
+            <div class="metric-value">342</div>
+          </div>
+        </div>
+        <div class="metric-card danger">
+          <div class="metric-top">
+            <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.5-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6C19 16.5 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="11" r="2" fill="currentColor"/></svg></div>
+          </div>
+          <div>
+            <div class="metric-label">High-Risk Areas</div>
+            <div class="metric-value">12</div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-top">
+            <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div>
+            <div class="metric-label">Experts Verified</div>
+            <div class="metric-value">89%</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="map-alert-grid" aria-label="Map and alerts">
+        <div class="map-card">
+          <div class="card-head">
+            <h2>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 3v15M15 5.5v15" stroke="currentColor" stroke-width="1.6"/></svg>
+              Disease Hotspot Map – Maharashtra
+            </h2>
+            <div class="legend">
+              <div class="legend-item"><span class="dot high"></span>High Risk</div>
+              <div class="legend-item"><span class="dot warn"></span>Warning</div>
+              <div class="legend-item"><span class="dot stable"></span>Stable</div>
+            </div>
+          </div>
+          <div class="map-body">
+            <div class="map-svg-wrap">
+              <svg viewBox="0 0 560 440" fill="none" role="img" aria-label="Abstract map of Maharashtra districts colour-coded by risk">
+                <path class="map-region" d="M60 60 C160 20 320 30 420 90 C500 130 520 220 460 290 C400 360 260 400 160 360 C70 330 20 250 30 170 C36 120 40 90 60 60Z" fill="#2e7d32" opacity="0.55"/>
+                <path class="map-region" id="nashik-region" d="M190 90 C250 70 320 85 340 140 C355 185 320 220 270 225 C220 230 175 205 165 155 C160 125 170 105 190 90Z" fill="#ba1a1a" opacity="0.85"/>
+                <path class="map-region" d="M300 150 C350 140 400 160 415 210 C428 255 400 300 350 305 C305 310 270 280 265 235 C260 190 270 165 300 150Z" fill="#f57c00" opacity="0.75"/>
+              </svg>
+            </div>
+            <div class="map-caption">Maharashtra Agriculture Risk Map</div>
+
+            <div class="detail-panel" id="detailPanel">
+              <div class="detail-panel-head">
+                <h3>Nashik</h3>
+                <button class="detail-close" id="detailClose" aria-label="Close">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <div class="risk-chip">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+                High Risk (Early Blight)
+              </div>
+              <div class="detail-stats">
+                <div class="detail-stat">
+                  <div class="stat-label">Cases</div>
+                  <div class="stat-value">147</div>
+                </div>
+                <div class="detail-stat">
+                  <div class="stat-label">Trend</div>
+                  <div class="stat-value trend-value">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M3 17l6-6 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Inc.
+                  </div>
+                </div>
+              </div>
+              <div class="confidence-row"><span>AI Confidence</span><b>92%</b></div>
+              <div class="progress-track"><div class="progress-fill" style="width:92%"></div></div>
+              <button class="btn-outline" type="button">View Full Report</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-card">
+          <div class="card-head">
+            <h2>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 5v9c4 0 6 2 8 2V3C10 3 8 5 4 5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 14v4a1.5 1.5 0 0 0 3 0v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Alert Center
+            </h2>
+            <div class="alert-count">3</div>
+          </div>
+          <div class="alert-list">
+            <div class="alert-item critical">
+              <div class="alert-row-top">
+                <span class="alert-tag critical">Critical Outbreak</span>
+                <span class="alert-time">2 hrs ago</span>
+              </div>
+              <h4>Early Blight Detection</h4>
+              <p>Nashik District showing rapid spread of Early Blight in tomato crops based on 147 confirmed AI diagnoses.</p>
+              <div class="alert-actions">
+                <button class="btn-mini-primary" type="button">Assign Officer</button>
+                <button class="btn-mini-outline" type="button">Send Advisory</button>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-row-top">
+                <span class="alert-tag warning">Warning</span>
+                <span class="alert-time">5 hrs ago</span>
+              </div>
+              <h4>Locust Swarm Trajectory</h4>
+              <p>Weather models indicate potential path crossing Jalgaon border within 48 hours.</p>
+              <div class="alert-actions">
+                <button class="btn-mini-primary" type="button">Assign Officer</button>
+                <button class="btn-mini-outline" type="button">Send Advisory</button>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-row-top">
+                <span class="alert-tag warning">Warning</span>
+                <span class="alert-time">1 day ago</span>
+              </div>
+              <h4>Soil Moisture Deficit</h4>
+              <p>Solapur regions reporting critically low soil moisture indices across 5 zones.</p>
+              <div class="alert-actions">
+                <button class="btn-mini-outline" type="button" style="flex:none;width:100%;">Review Data</button>
+              </div>
+            </div>
+          </div>
+          <div class="alert-card-foot">
+            <a href="#" class="view-all-link">
+              View All Alerts
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Free Audit CTA (added per request — no equivalent existed in the Figma file) ===== -->
+      <section class="audit-cta" aria-label="Free crop health audit offer">
+        <div class="audit-cta-text">
+          <div class="eyebrow">Limited Time Offer</div>
+          <h2>Get a Free Crop Health Audit for ₹1<span class="price-badge">₹1 only</span></h2>
+          <p>Book a full field diagnostic with an agri-expert, powered by the same AI models behind this dashboard — for a token ₹1.</p>
+        </div>
+        <a class="btn-audit" href="https://payments.cashfree.com/forms/getaudit" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/></svg>
+          Get Free Audit for ₹1
+        </a>
+      </section>
+
+      <!-- ===== Lead capture form → Google Sheets via Apps Script ===== -->
+      <section class="audit-form-section" aria-label="Request a callback">
+        <div class="form-intro">
+          <h2>Request a callback</h2>
+          <p>Leave your details and our agronomist team will confirm your ₹1 audit slot within 24 hours.</p>
+          <ul>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              On-field visit by a verified agronomist
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              AI-backed diagnosis report
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Personalised advisory plan
+            </li>
+          </ul>
+        </div>
+        <form class="lead-form" id="auditForm" novalidate>
+          <div class="field">
+            <label for="name">Full name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Ramesh Patil" required>
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number" required>
+          </div>
+          <button class="btn-submit" type="submit" id="submitBtn">Submit request</button>
+          <div class="form-msg success" id="successMsg">Thanks! Your request has been received — we'll call you shortly.</div>
+          <div class="form-msg error" id="errorMsg">Something went wrong sending your request. Please try again.</div>
+        </form>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <div class="footer-copy">© 2024 Crop Health AI Platform. Empowering Farmers with Intelligence.</div>
+      <div class="footer-links">
+        <a href="#">Support</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Language: English</a>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script>
+  // ---- Mobile sidebar toggle ----
+  const sidebar = document.getElementById('sidebar');
+  const hamburger = document.getElementById('hamburger');
+  const scrim = document.getElementById('scrim');
+  function toggleSidebar(open){
+    sidebar.classList.toggle('open', open);
+    scrim.classList.toggle('open', open);
+  }
+  hamburger.addEventListener('click', () => toggleSidebar(!sidebar.classList.contains('open')));
+  scrim.addEventListener('click', () => toggleSidebar(false));
+
+  // ---- Map detail panel close/reopen ----
+  const detailPanel = document.getElementById('detailPanel');
+  const detailClose = document.getElementById('detailClose');
+  const nashikRegion = document.getElementById('nashik-region');
+  detailClose.addEventListener('click', () => { detailPanel.style.display = 'none'; });
+  nashikRegion.addEventListener('click', () => { detailPanel.style.display = 'flex'; });
+
+  // ---- Lead form submission to Google Apps Script ----
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw2t05uf7d5B52jhk-OXtM7hxO0Ufj-2S7NIY3LZsFDt6CYUNFWiVO00bYXrfzYAxYYLw/exec";
+
+  const form = document.getElementById('auditForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const successMsg = document.getElementById('successMsg');
+  const errorMsg = document.getElementById('errorMsg');
+
+  function showSuccess(){
+    successMsg.style.display = 'block';
+    errorMsg.style.display = 'none';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Submit request';
+    form.reset();
+  }
+
+  function showError(){
+    errorMsg.style.display = 'block';
+    successMsg.style.display = 'none';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Submit request';
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    if(!name || !email || !phone){
+      showError();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+
+    const url = SCRIPT_URL + "?" + new URLSearchParams({ name: name, email: email, phone: phone });
+
+    fetch(url, { method: "GET", mode: "no-cors" })
+      .then(() => showSuccess())
+      .catch(() => showError());
+  });
+</script>
+</body>
+</html>
